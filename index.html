@@ -51,7 +51,11 @@ function render(){
   <button class="wide" data-view="pick">+ Add exercise</button>`;
   const names=[...new Set(today.map(([s])=>s.ex))];
   h+=names.map(n=>`<section><button class="wide" data-ex="${esc(n)}">${esc(n)}</button>${today.filter(([s])=>s.ex===n).map(x=>setRow(...x)).join('')}</section>`).join('')||'<section>No sets yet. Add an exercise to start.</section>';
-  h+=`<section><h2>Backup</h2><div class="row"><button id="export">Export</button><label>Import <input type="file" id="import" accept=".json"></label></div></section>`;
+  h+=`<button class="wide" data-view="settings">⚙ Settings</button>`;
+ }else if(view==='settings'){
+  h=`<header><button data-view="day">‹ Back</button><h1>Settings</h1></header>
+  <section><h2>Import backup</h2><p><small>Replaces your current log with the backup file.</small></p><input type="file" id="import" class="wide" accept=".json" aria-label="Backup file" style="box-sizing:border-box"></section>
+  <section><h2>Export backup</h2><p><small>${data.sets.length} sets saved on this device.</small></p><button class="wide" id="export">Export</button></section>`;
  }else if(view==='pick'){
   h=`<header><button data-view="day">‹ Back</button><h1>Exercises</h1></header><input class="wide" id="search" placeholder="Search exercises" style="box-sizing:border-box;background:var(--card)">`+CATS.map(c=>`<section><h2>${c}</h2>${data.exercises.filter(e=>e.cat===c).map(e=>`<button class="wide" data-ex="${esc(e.name)}">${esc(e.name)}</button>`).join('')}</section>`).join('')
   +`<section><h2>New exercise</h2><div class="row"><input id="name" placeholder="Name"><select id="cat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><button id="create">Add</button></div></section>`;
