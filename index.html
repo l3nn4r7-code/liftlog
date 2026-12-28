@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LiftLog</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#eef1f4;--card:#fff;--ink:#17222d;--mute:#5d6b78;--acc:#1f5fbf}
+@media(prefers-color-scheme:dark){:root{--bg:#10161d;--card:#1b242e;--ink:#e8edf2;--mute:#9aa8b6;--acc:#7fb0ff}}
+body{margin:0 auto;max-width:34rem;font:17px system-ui;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 14px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:1.4rem}h2{font-size:1rem;margin:0 0 8px}
+section{background:var(--card);border-radius:12px;padding:14px;margin:12px 0}
+button,input,select{font:inherit;color:inherit;background:var(--bg);border:0;border-radius:8px;padding:10px;min-width:0}
+button{color:var(--acc);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}
+.row input{flex:1}.wide{width:100%;text-align:left;margin:3px 0}
+small{color:var(--mute)}#timer{font-size:2rem;text-align:center;font-variant-numeric:tabular-nums}
+svg{width:100%;color:var(--acc)}
+</style></head><body><main id="app"></main>
+<script>
+const KEY='liftlog',CATS=['Chest','Back','Legs','Shoulders','Biceps','Triceps','Abs'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const valid=d=>d&&Array.isArray(d.exercises)&&Array.isArray(d.sets)
+ &&d.exercises.every(e=>e&&typeof e.name==='string'&&CATS.includes(e.cat))
+ &&d.sets.every(s=>s&&typeof s.ex==='string'&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&Number.isFinite(s.w)&&Number.isFinite(s.r));
+let data={exercises:[["Barbell Curl","Biceps"],["Barbell Front Squat","Legs"],["Barbell Row","Back"],["Barbell Shrug","Back"],["Barbell Squat","Legs"],["Basic Chest Press","Chest"],["Bench Press Machine B","Chest"],["Butterfly","Chest"],["Cable Crossover","Chest"],["Cable Crunch","Abs"],["Cable Crunch Heavy","Abs"],["Cable Curl","Biceps"],["Cable Dip","Chest"],["Cable Face Pull","Shoulders"],["Cable Front Raise","Shoulders"],["Cable Front Raise B","Shoulders"],["Cable Overhead Triceps Extension","Triceps"],["Cable Tower Row","Back"],["Cable Triceps Extension","Triceps"],["Chest Supported Dual Row","Back"],["Chest Supportet Lat Row","Back"],["Chin Up","Back"],["Close Lat Pulldown","Back"],["Cross Cable Curls","Biceps"],["Crunch","Abs"],["Crunch Machine","Abs"],["Dante Rows","Back"],["Deadlift","Back"],["Decline Barbell Bench Press","Chest"],["Dip Machine","Triceps"],["Dip Machine B","Triceps"],["Dual Seated Machine Curl","Biceps"],["Dumbbell Concentration Curl","Biceps"],["Dumbbell Curl","Biceps"],["Dumbbell Hammer Curl","Biceps"],["Dumbbell Preacher Curl","Biceps"],["Dumbbell Row","Back"],["EZ-Bar Curl","Biceps"],["EZ-Bar Preacher Curl","Biceps"],["EZ-Bar Skullcrusher","Triceps"],["Flat Barbell Bench Press","Chest"],["Flat Bench Press Machine","Chest"],["Flat Dumbbell Bench Press","Chest"],["Forearm Rope","Biceps"],["Front Delt Machine Press","Shoulders"],["Front Dumbbell Raise","Shoulders"],["Front Plate","Shoulders"],["Hammer Curl Supported","Biceps"],["Hammer Strength Bench Press","Chest"],["Hammer Strength Lat Pulldown","Back"],["Hammer Strength Row","Back"],["Hammer Strength Shoulder Press","Shoulders"],["Hanging Knee Raise","Abs"],["Hanging Leg Raise","Abs"],["High Row","Back"],["Incline Barbell Bench Press","Chest"],["Incline Chest Fly","Chest"],["Incline Chest Press Machine","Chest"],["Incline Chest Press Machine B","Chest"],["Incline Dumbbell Bench Press","Chest"],["Incline Push Up","Chest"],["Incline Smith Bench Press","Chest"],["Innen Unteram","Biceps"],["Lat Pulldown","Back"],["Lat Pulldown Neutral Grip","Back"],["Lat Pulley","Back"],["Lat Row","Back"],["Lat Row B","Back"],["Lateral Dumbbell Raise","Shoulders"],["Lateral Machine Raise","Shoulders"],["Lateral Raise B","Shoulders"],["Lateral Raise Cable Handle","Shoulders"],["Lateral Raise Pause","Shoulders"],["Lateral Raise Seated Machine","Shoulders"],["Laterel Delt Cable Raise","Shoulders"],["Leg Extension Machine","Legs"],["Leg Press","Legs"],["Low Row Machine","Back"],["Lower Trap Cable Raise","Back"],["Lying Leg Curl Machine","Legs"],["Lying Triceps Extension","Triceps"],["Machine Shrug","Back"],["Neck Curls","Back"],["Neck Extension","Back"],["Overhead Press","Shoulders"],["Parallel Bar Triceps Dip","Triceps"],["Pendulum Squat","Legs"],["Preacher Machine","Biceps"],["Preacher Strict","Biceps"],["Pull Down Dual","Back"],["Pull Up","Back"],["Pulldown","Back"],["Pullover","Back"],["Pullover B","Back"],["Push Up","Chest"],["Rear Delt Cable","Shoulders"],["Rear Delt Cable Dual","Shoulders"],["Rear Delt Dumbbell Raise","Shoulders"],["Rear Delt Machine","Shoulders"],["Rear Delt Machine Fly","Shoulders"],["Rear Delt Smash Up","Shoulders"],["Reverse Cably Fly Rear Delt","Shoulders"],["Rope Row","Back"],["Scapula Row","Back"],["Seated Cable Row","Back"],["Seated Calf Raise Machine","Legs"],["Seated Dumbbell Lateral Raise","Shoulders"],["Seated Incline Curl","Biceps"],["Seated Leg Curl Machine","Legs"],["Seated Machine Curl","Biceps"],["Seated Machine Fly","Chest"],["Seated Overhead Press","Shoulders"],["Shrug","Back"],["Shrug Mid","Back"],["Shrugs Horizontal","Back"],["Side Triceps","Triceps"],["Single Cable Curl","Biceps"],["Single Front Delt","Shoulders"],["Single Lat","Back"],["Single Lat B","Back"],["Single Lat Tower","Back"],["Single Lat Tower B","Back"],["Single Tricep Kickback","Triceps"],["Straight-Arm Cable Pushdown","Back"],["Supported Rows","Back"],["T-Bar Row","Back"],["Tricels Cable Extension 2 Overhead Side","Triceps"],["Triceps Bar Cable","Triceps"],["Triceps Extension B","Triceps"],["Triceps Extension Life Fitness","Triceps"],["Triceps Extension Tower B","Triceps"],["Triceps Kickback","Triceps"],["Unterarm Curl","Biceps"],["Wide Hammer Strength Chest Press","Chest"],["Wide Row Machine","Back"],["Wrist curls","Biceps"],["Wrist extension cable","Biceps"],["Y Raises","Shoulders"],["wrist cable curl single","Biceps"]].map(([name,cat])=>({name,cat})),sets:[]};
+const builtIn=data.exercises;
+let broken=false,day=iso(new Date()),view='day',current='',restEnd=0;
+try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);d.exercises?.forEach(x=>x.cat={Arms:'Biceps',Core:'Abs'}[x.cat]||x.cat);if(valid(d)){builtIn.forEach(x=>{if(!d.exercises.some(y=>y.name===x.name))d.exercises.push(x)});data=d}else broken=true}}catch(e){broken=true}
+function save(){
+ if(broken)return alert('Saved data could not be read, so nothing will be overwritten. Import a backup to continue.');
+ try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Could not save on this device.')}
+}
+const setRow=(s,i)=>`<div class="row"><span>${s.w} kg × ${s.r}</span><button data-del="${i}" aria-label="Delete set">✕</button></div>`;
+function chart(){
+ const best={};
+ data.sets.filter(s=>s.ex===current).forEach(s=>{const m=s.r===1?s.w:s.w*(1+s.r/30);best[s.date]=Math.max(best[s.date]||0,m)});
+ const pts=Object.keys(best).sort().map(d=>[d,best[d]]);
+ if(!pts.length)return'';
+ const v=pts.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);
+ const xy=pts.map((p,i)=>[pts.length>1?5+i*290/(pts.length-1):150,hi>lo?90-(p[1]-lo)*80/(hi-lo):50]);
+ return`<section><h2>Estimated one-rep max</h2><svg viewBox="0 0 300 100"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${xy.join(' ')}"/>${xy.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="currentColor"/>`).join('')}</svg>
+ <small>${pts[0][0]} to ${pts.at(-1)[0]}, range ${lo.toFixed(1)}–${hi.toFixed(1)} kg</small></section>`;
+}
+function render(){
+ let h='';
+ const today=data.sets.map((s,i)=>[s,i]).filter(([s])=>s.date===day);
+ if(view==='day'){
+  h=`<header><button data-move="-1" aria-label="Previous day">‹</button><input type="date" id="date" value="${day}"><button data-move="1" aria-label="Next day">›</button></header>
+  <button class="wide" data-view="pick">+ Add exercise</button>`;
+  const names=[...new Set(today.map(([s])=>s.ex))];
+  h+=names.map(n=>`<section><button class="wide" data-ex="${esc(n)}">${esc(n)}</button>${today.filter(([s])=>s.ex===n).map(x=>setRow(...x)).join('')}</section>`).join('')||'<section>No sets yet. Add an exercise to start.</section>';
+  h+=`<section><h2>Backup</h2><div class="row"><button id="export">Export</button><label>Import <input type="file" id="import" accept=".json"></label></div></section>`;
+ }else if(view==='pick'){
+  h=`<header><button data-view="day">‹ Back</button><h1>Exercises</h1></header><input class="wide" id="search" placeholder="Search exercises" style="box-sizing:border-box;background:var(--card)">`+CATS.map(c=>`<section><h2>${c}</h2>${data.exercises.filter(e=>e.cat===c).map(e=>`<button class="wide" data-ex="${esc(e.name)}">${esc(e.name)}</button>`).join('')}</section>`).join('')
+  +`<section><h2>New exercise</h2><div class="row"><input id="name" placeholder="Name"><select id="cat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><button id="create">Add</button></div></section>`;
+ }else{
+  const last=data.sets.filter(s=>s.ex===current).at(-1);
+  h=`<header><button data-view="day">‹ Log</button><h1>${esc(current)}</h1></header><small>${day}</small>
+  <section><div class="row"><input id="w" inputmode="decimal" placeholder="kg" aria-label="Weight in kg" value="${last?last.w:''}"><input id="r" inputmode="numeric" placeholder="reps" aria-label="Reps" value="${last?last.r:''}"><button id="add">Save set</button></div>
+  ${today.filter(([s])=>s.ex===current).map(x=>setRow(...x)).join('')}<div id="timer" role="timer"></div></section>`+chart();
+ }
+ $('app').innerHTML=h;tick();
+}
+function tick(){
+ const t=$('timer'),left=Math.ceil((restEnd-Date.now())/1000);
+ if(t)t.textContent=left>0?`Rest ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'';
+}
+setInterval(tick,500);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.view)view=d.view;
+ else if(d.ex){current=d.ex;view='ex'}
+ else if(d.move){const x=new Date(day+'T12:00');x.setDate(x.getDate()+Number(d.move));day=iso(x)}
+ else if(d.del){if(!confirm('Delete this set?'))return;data.sets.splice(Number(d.del),1);save()}
+ else if(b.id==='add'){
+  const w=Number($('w').value.replace(',','.')),r=Number($('r').value);
+  if(!$('w').value||!(w>=0)||!Number.isInteger(r)||r<1)return alert('Enter a weight and whole reps.');
+  data.sets.push({ex:current,date:day,w,r});save();restEnd=Date.now()+90000;
+ }else if(b.id==='create'){
+  const name=$('name').value.trim();if(!name)return;
+  if(!data.exercises.some(x=>x.name===name)){data.exercises.push({name,cat:$('cat').value});save()}
+  current=name;view='ex';
+ }else if(b.id==='export'){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.download=`liftlog-${iso(new Date())}.json`;a.click();return;
+ }else return;
+ render();
+});
+document.addEventListener('input',e=>{if(e.target.id==='search'){const q=e.target.value.toLowerCase();document.querySelectorAll('[data-ex]').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q))}});
+document.addEventListener('change',async e=>{
+ if(e.target.id==='date'&&e.target.value){day=e.target.value;render()}
+ if(e.target.id==='import'&&e.target.files[0]){
+  try{const d=JSON.parse(await e.target.files[0].text());if(!valid(d))throw 0;
+   if(confirm('Replace your current log with this backup?')){data=d;broken=false;save()}
+  }catch(x){alert('That is not a LiftLog backup.')}
+  render();
+ }
+});
+render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+navigator.storage?.persist?.();
+</script></body></html>
