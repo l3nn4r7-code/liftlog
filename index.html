@@ -5,7 +5,7 @@
 <style>
 :root{color-scheme:light dark;--bg:#eef1f4;--card:#fff;--ink:#17222d;--mute:#5d6b78;--acc:#1f5fbf}
 @media(prefers-color-scheme:dark){:root{--bg:#10161d;--card:#1b242e;--ink:#e8edf2;--mute:#9aa8b6;--acc:#7fb0ff}}
-body{margin:0 auto;max-width:34rem;font:17px system-ui;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 14px calc(90px + env(safe-area-inset-bottom))}
+body{margin:0 auto;max-width:34rem;font:17px system-ui;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 14px calc(40px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{font-size:1.4rem}h2{font-size:1rem;margin:0 0 8px}
 section{background:var(--card);border-radius:12px;padding:14px;margin:12px 0}
@@ -13,9 +13,12 @@ button,input,select{font:inherit;color:inherit;background:var(--bg);border:0;bor
 button{color:var(--acc);font-weight:600}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}
 .row input{flex:1}.wide{width:100%;text-align:left;margin:3px 0}
-small{color:var(--mute)}#timer{font-size:2rem;text-align:center;font-variant-numeric:tabular-nums}
-svg{width:100%;color:var(--acc)}
-#gear{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 2px 8px #0005}
+small{color:var(--mute)}svg{width:100%;color:var(--acc)}
+h1{min-width:0}select.wide,input.wide{box-sizing:border-box;background:var(--card)}section select.wide{background:var(--bg)}
+.tabs{display:flex;gap:4px;margin:10px 0}.tabs button{flex:1;padding:8px 2px}.tabs .on{background:var(--acc);color:var(--card)}
+progress{width:100%;accent-color:var(--acc)}
+details{position:relative}summary{list-style:none;font-size:1.8rem;color:var(--acc);padding:0 10px}summary::-webkit-details-marker{display:none}
+details div{position:absolute;right:0;z-index:2;background:var(--card);border-radius:12px;box-shadow:0 4px 16px #0006;padding:6px;width:12rem}details div button{display:block;width:100%;text-align:left;margin:4px 0}
 </style></head><body><main id="app"></main>
 <script>
 const KEY='liftlog',CATS=['Chest','Back','Legs','Shoulders','Biceps','Triceps','Abs'];
@@ -27,67 +30,118 @@ const valid=d=>d&&Array.isArray(d.exercises)&&Array.isArray(d.sets)
  &&d.sets.every(s=>s&&typeof s.ex==='string'&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&Number.isFinite(s.w)&&Number.isFinite(s.r));
 let data={exercises:[["Barbell Curl","Biceps"],["Barbell Front Squat","Legs"],["Barbell Row","Back"],["Barbell Shrug","Back"],["Barbell Squat","Legs"],["Basic Chest Press","Chest"],["Bench Press Machine B","Chest"],["Butterfly","Chest"],["Cable Crossover","Chest"],["Cable Crunch","Abs"],["Cable Crunch Heavy","Abs"],["Cable Curl","Biceps"],["Cable Dip","Chest"],["Cable Face Pull","Shoulders"],["Cable Front Raise","Shoulders"],["Cable Front Raise B","Shoulders"],["Cable Overhead Triceps Extension","Triceps"],["Cable Tower Row","Back"],["Cable Triceps Extension","Triceps"],["Chest Supported Dual Row","Back"],["Chest Supportet Lat Row","Back"],["Chin Up","Back"],["Close Lat Pulldown","Back"],["Cross Cable Curls","Biceps"],["Crunch","Abs"],["Crunch Machine","Abs"],["Dante Rows","Back"],["Deadlift","Back"],["Decline Barbell Bench Press","Chest"],["Dip Machine","Triceps"],["Dip Machine B","Triceps"],["Dual Seated Machine Curl","Biceps"],["Dumbbell Concentration Curl","Biceps"],["Dumbbell Curl","Biceps"],["Dumbbell Hammer Curl","Biceps"],["Dumbbell Preacher Curl","Biceps"],["Dumbbell Row","Back"],["EZ-Bar Curl","Biceps"],["EZ-Bar Preacher Curl","Biceps"],["EZ-Bar Skullcrusher","Triceps"],["Flat Barbell Bench Press","Chest"],["Flat Bench Press Machine","Chest"],["Flat Dumbbell Bench Press","Chest"],["Forearm Rope","Biceps"],["Front Delt Machine Press","Shoulders"],["Front Dumbbell Raise","Shoulders"],["Front Plate","Shoulders"],["Hammer Curl Supported","Biceps"],["Hammer Strength Bench Press","Chest"],["Hammer Strength Lat Pulldown","Back"],["Hammer Strength Row","Back"],["Hammer Strength Shoulder Press","Shoulders"],["Hanging Knee Raise","Abs"],["Hanging Leg Raise","Abs"],["High Row","Back"],["Incline Barbell Bench Press","Chest"],["Incline Chest Fly","Chest"],["Incline Chest Press Machine","Chest"],["Incline Chest Press Machine B","Chest"],["Incline Dumbbell Bench Press","Chest"],["Incline Push Up","Chest"],["Incline Smith Bench Press","Chest"],["Innen Unteram","Biceps"],["Lat Pulldown","Back"],["Lat Pulldown Neutral Grip","Back"],["Lat Pulley","Back"],["Lat Row","Back"],["Lat Row B","Back"],["Lateral Dumbbell Raise","Shoulders"],["Lateral Machine Raise","Shoulders"],["Lateral Raise B","Shoulders"],["Lateral Raise Cable Handle","Shoulders"],["Lateral Raise Pause","Shoulders"],["Lateral Raise Seated Machine","Shoulders"],["Laterel Delt Cable Raise","Shoulders"],["Leg Extension Machine","Legs"],["Leg Press","Legs"],["Low Row Machine","Back"],["Lower Trap Cable Raise","Back"],["Lying Leg Curl Machine","Legs"],["Lying Triceps Extension","Triceps"],["Machine Shrug","Back"],["Neck Curls","Back"],["Neck Extension","Back"],["Overhead Press","Shoulders"],["Parallel Bar Triceps Dip","Triceps"],["Pendulum Squat","Legs"],["Preacher Machine","Biceps"],["Preacher Strict","Biceps"],["Pull Down Dual","Back"],["Pull Up","Back"],["Pulldown","Back"],["Pullover","Back"],["Pullover B","Back"],["Push Up","Chest"],["Rear Delt Cable","Shoulders"],["Rear Delt Cable Dual","Shoulders"],["Rear Delt Dumbbell Raise","Shoulders"],["Rear Delt Machine","Shoulders"],["Rear Delt Machine Fly","Shoulders"],["Rear Delt Smash Up","Shoulders"],["Reverse Cably Fly Rear Delt","Shoulders"],["Rope Row","Back"],["Scapula Row","Back"],["Seated Cable Row","Back"],["Seated Calf Raise Machine","Legs"],["Seated Dumbbell Lateral Raise","Shoulders"],["Seated Incline Curl","Biceps"],["Seated Leg Curl Machine","Legs"],["Seated Machine Curl","Biceps"],["Seated Machine Fly","Chest"],["Seated Overhead Press","Shoulders"],["Shrug","Back"],["Shrug Mid","Back"],["Shrugs Horizontal","Back"],["Side Triceps","Triceps"],["Single Cable Curl","Biceps"],["Single Front Delt","Shoulders"],["Single Lat","Back"],["Single Lat B","Back"],["Single Lat Tower","Back"],["Single Lat Tower B","Back"],["Single Tricep Kickback","Triceps"],["Straight-Arm Cable Pushdown","Back"],["Supported Rows","Back"],["T-Bar Row","Back"],["Tricels Cable Extension 2 Overhead Side","Triceps"],["Triceps Bar Cable","Triceps"],["Triceps Extension B","Triceps"],["Triceps Extension Life Fitness","Triceps"],["Triceps Extension Tower B","Triceps"],["Triceps Kickback","Triceps"],["Unterarm Curl","Biceps"],["Wide Hammer Strength Chest Press","Chest"],["Wide Row Machine","Back"],["Wrist curls","Biceps"],["Wrist extension cable","Biceps"],["Y Raises","Shoulders"],["wrist cable curl single","Biceps"]].map(([name,cat])=>({name,cat})),sets:[]};
 const builtIn=data.exercises;
-let broken=false,day=iso(new Date()),view='day',current='',restEnd=0;
+let broken=false,day=iso(new Date()),view='day',current='';
 try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);d.exercises?.forEach(x=>x.cat={Arms:'Biceps',Core:'Abs'}[x.cat]||x.cat);if(valid(d)){builtIn.forEach(x=>{if(!d.exercises.some(y=>y.name===x.name))d.exercises.push(x)});data=d}else broken=true}}catch(e){broken=true}
 function save(){
  if(broken)return alert('Saved data could not be read, so nothing will be overwritten. Import a backup to continue.');
  try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Could not save on this device.')}
 }
+let tab='track',range='3m',metric='e1rm',repsSel=10,from='',to='';
 const setRow=(s,i)=>`<div class="row"><span>${s.w} kg × ${s.r}</span><button data-del="${i}" aria-label="Delete set">✕</button></div>`;
-function chart(){
- const best={};
- data.sets.filter(s=>s.ex===current).forEach(s=>{const m=s.r===1?s.w:s.w*(1+s.r/30);best[s.date]=Math.max(best[s.date]||0,m)});
- const pts=Object.keys(best).sort().map(d=>[d,best[d]]);
- if(!pts.length)return'';
- const v=pts.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v);
- const xy=pts.map((p,i)=>[pts.length>1?5+i*290/(pts.length-1):150,hi>lo?90-(p[1]-lo)*80/(hi-lo):50]);
- return`<section><h2>Estimated one-rep max</h2><svg viewBox="0 0 300 100"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${xy.join(' ')}"/>${xy.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="currentColor"/>`).join('')}</svg>
- <small>${pts[0][0]} to ${pts.at(-1)[0]}, range ${lo.toFixed(1)}–${hi.toFixed(1)} kg</small></section>`;
+const fmt=(d,o={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>new Date(d+'T12:00').toLocaleDateString('en-GB',o);
+const head=(t,back='day')=>`<header><button data-view="${back}">‹ Back</button><h1>${t}</h1></header>`;
+const e1rm=s=>s.r===1?s.w:s.w*(1+s.r/30);
+const history=()=>data.sets.filter(s=>s.ex===current).sort((a,b)=>a.date.localeCompare(b.date));
+// PR: no earlier set had at least this weight for at least this many reps
+function prs(list){const best=[],out=new Set();for(const s of list)if(s.r>0&&!best.some(p=>p.w>=s.w&&p.r>=s.r)){best.push(s);out.add(s)}return out}
+function inRange(d){
+ if(range==='all')return true;
+ if(range==='custom')return(!from||d>=from)&&(!to||d<=to);
+ const x=new Date();x.setMonth(x.getMonth()-{'1m':1,'3m':3,'6m':6,'1y':12}[range]);
+ return d>=iso(x)&&d<=iso(new Date());
+}
+const ranges=()=>`<div class="tabs">${[['1m','1M'],['3m','3M'],['6m','6M'],['1y','1Y'],['all','All'],['custom','Custom']].map(([k,l])=>`<button data-range="${k}" class="${range===k?'on':''}">${l}</button>`).join('')}</div>`
+ +(range==='custom'?`<div class="row"><input type="date" id="from" value="${from}" aria-label="From"><input type="date" id="to" value="${to}" aria-label="To"></div>`:'');
+function graph(){
+ const all=history(),pr=prs(all),best={};
+ for(const s of all){
+  if(!inRange(s.date)||(metric==='wfr'&&s.r!==repsSel)||(metric==='pr'&&!pr.has(s)))continue;
+  const v={e1rm:e1rm(s),weight:s.w,reps:s.r,volume:s.w*s.r,wfr:s.w,pr:s.w}[metric];
+  best[s.date]=Math.max(best[s.date]??0,v);
+ }
+ const names={e1rm:'Estimated one rep max',weight:'Max weight',reps:'Max reps',volume:'Max volume (single set)',wfr:'Max weight for reps',pr:'Personal records'};
+ let h=ranges()+`<select id="metric" class="wide" aria-label="Graph type">${Object.entries(names).map(([k,n])=>`<option value="${k}" ${k===metric?'selected':''}>${n}</option>`).join('')}</select>`;
+ if(metric==='wfr')h+=`<select id="reps" class="wide" aria-label="Reps">${[...new Set([repsSel,...all.map(s=>s.r)])].sort((a,b)=>a-b).map(r=>`<option value="${r}" ${r===repsSel?'selected':''}>${r} reps</option>`).join('')}</select>`;
+ const keys=Object.keys(best).sort();
+ if(!keys.length)return h+'<p>No data for this selection.</p>';
+ const t=keys.map(d=>Date.parse(d)),v=keys.map(d=>best[d]),n=keys.length;
+ const lo=Math.min(...v),hi=Math.max(...v),pad=(hi-lo)*.1||1,a=lo-pad,b=hi+pad;
+ const X=x=>n>1?8+(x-t[0])/(t[n-1]-t[0])*284:150,Y=y=>150-(y-a)/(b-a)*140;
+ let trend='';
+ if(n>1){
+  const mx=t.reduce((p,q)=>p+q)/n,my=v.reduce((p,q)=>p+q)/n;
+  const m=t.reduce((p,x,i)=>p+(x-mx)*(v[i]-my),0)/t.reduce((p,x)=>p+(x-mx)**2,0);
+  trend=`<line x1="${X(t[0])}" y1="${Y(my+m*(t[0]-mx))}" x2="${X(t[n-1])}" y2="${Y(my+m*(t[n-1]-mx))}" stroke="#f08a24" stroke-width="2" stroke-dasharray="6 4"/>`;
+ }
+ const unit=metric==='reps'?'reps':'kg',short={day:'numeric',month:'short',year:'2-digit'},num=x=>+x.toFixed(1);
+ return h+`<p><small>High ${num(hi)} ${unit} · Low ${num(lo)} ${unit} · dashed line: trend</small></p>
+ <svg viewBox="0 0 300 160"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="${t.map((x,i)=>X(x)+','+Y(v[i])).join(' ')}"/>${t.map((x,i)=>`<circle cx="${X(x)}" cy="${Y(v[i])}" r="${n>60?1.5:3}" fill="currentColor"/>`).join('')}${trend}</svg>
+ <div class="row"><small>${fmt(keys[0],short)}</small><small>${fmt(keys[n-1],short)}</small></div>`;
+}
+function historyTab(){
+ const all=history(),pr=prs(all),days={};
+ all.forEach(s=>(days[s.date]??=[]).push(s));
+ return Object.keys(days).reverse().map(d=>`<section><h2>${fmt(d)}</h2>${days[d].map(s=>`<div class="row"><span>${s.w} kg × ${s.r} reps</span><span aria-label="${pr.has(s)?'Personal record':''}">${pr.has(s)?'🏆':''}</span></div>`).join('')}</section>`).join('')||'<section>No records yet.</section>';
+}
+function analysis(){
+ const sets=data.sets.filter(s=>inRange(s.date)),cat=Object.fromEntries(data.exercises.map(e=>[e.name,e.cat]));
+ const count=key=>Object.entries(sets.reduce((o,s)=>{const k=key(s);o[k]=(o[k]||0)+1;return o},{})).sort((a,b)=>b[1]-a[1]);
+ const rows=list=>list.map(([k,n])=>`<div class="row"><span>${esc(k)}</span><small>${n} sets · ${Math.round(n/sets.length*100)}%</small></div><progress max="${list[0][1]}" value="${n}"></progress>`).join('');
+ return head('Analysis')+ranges()+`<section><div class="row">Workouts<b>${new Set(sets.map(s=>s.date)).size}</b></div><div class="row">Sets<b>${sets.length}</b></div><div class="row">Reps<b>${sets.reduce((a,s)=>a+s.r,0)}</b></div><div class="row">Volume<b>${Math.round(sets.reduce((a,s)=>a+s.w*s.r,0)).toLocaleString('en-GB')} kg</b></div></section>
+ <section><h2>Muscle groups</h2>${rows(count(s=>cat[s.ex]||'Other'))}</section><section><h2>Top exercises</h2>${rows(count(s=>s.ex).slice(0,10))}</section>`;
 }
 function render(){
  let h='';
  const today=data.sets.map((s,i)=>[s,i]).filter(([s])=>s.date===day);
  if(view==='day'){
-  h=`<header><button data-move="-1" aria-label="Previous day">‹</button><input type="date" id="date" value="${day}"><button data-move="1" aria-label="Next day">›</button></header>
+  h=`<header><h1>LiftLog</h1><details><summary aria-label="Menu">⋯</summary><div><button data-view="settings">Settings</button><button data-view="copy">Copy workout</button><button data-view="analysis">Analysis</button></div></details></header>
+  <header><button data-move="-1" aria-label="Previous day">‹</button><input type="date" id="date" value="${day}"><button data-move="1" aria-label="Next day">›</button></header>
   <button class="wide" data-view="pick">+ Add exercise</button>`;
-  const names=[...new Set(today.map(([s])=>s.ex))];
-  h+=names.map(n=>`<section><button class="wide" data-ex="${esc(n)}">${esc(n)}</button>${today.filter(([s])=>s.ex===n).map(x=>setRow(...x)).join('')}</section>`).join('')||'<section>No sets yet. Add an exercise to start.</section>';
-  h+=`<button id="gear" data-view="settings">⚙ Settings</button>`;
+  h+=[...new Set(today.map(([s])=>s.ex))].map(n=>`<section><button class="wide" data-ex="${esc(n)}">${esc(n)}</button>${today.filter(([s])=>s.ex===n).map(x=>setRow(...x)).join('')}</section>`).join('')||'<section>No sets yet. Add an exercise to start.</section>';
  }else if(view==='settings'){
-  h=`<header><button data-view="day">‹ Back</button><h1>Settings</h1></header>
-  <section><h2>Upload backup</h2><p><small>Replaces your current log with the backup file.</small></p><input type="file" id="import" class="wide" accept=".json" aria-label="Backup file" style="box-sizing:border-box"></section>
+  h=head('Settings')+`<section><h2>Upload backup</h2><p><small>Replaces your current log with the backup file.</small></p><input type="file" id="import" class="wide" accept=".json" aria-label="Backup file"></section>
   <section><h2>Download backup</h2><p><small>${data.sets.length} sets saved on this device.</small></p><button class="wide" id="export">Download backup</button></section>`;
+ }else if(view==='copy'){
+  const dates=[...new Set(data.sets.map(s=>s.date))].filter(d=>d!==day).sort().reverse().slice(0,30);
+  h=head('Copy workout')+`<p>Copy a workout to ${fmt(day)}.</p><label>Any date <input type="date" id="copydate"></label>`
+   +dates.map(d=>`<section><button class="wide" data-copy="${d}">${fmt(d)}</button><small>${[...new Set(data.sets.filter(s=>s.date===d).map(s=>esc(s.ex)))].join(', ')}</small></section>`).join('');
+ }else if(view==='analysis'){h=analysis();
  }else if(view==='pick'){
-  h=`<header><button data-view="day">‹ Back</button><h1>Exercises</h1></header><input class="wide" id="search" placeholder="Search exercises" style="box-sizing:border-box;background:var(--card)">`+CATS.map(c=>`<section><h2>${c}</h2>${data.exercises.filter(e=>e.cat===c).map(e=>`<button class="wide" data-ex="${esc(e.name)}">${esc(e.name)}</button>`).join('')}</section>`).join('')
+  h=head('Exercises')+`<input class="wide" id="search" placeholder="Search exercises">`+CATS.map(c=>`<section><h2>${c}</h2>${data.exercises.filter(e=>e.cat===c).map(e=>`<button class="wide" data-ex="${esc(e.name)}">${esc(e.name)}</button>`).join('')}</section>`).join('')
   +`<section><h2>New exercise</h2><div class="row"><input id="name" placeholder="Name"><select id="cat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><button id="create">Add</button></div></section>`;
  }else{
-  const last=data.sets.filter(s=>s.ex===current).at(-1);
-  h=`<header><button data-view="day">‹ Log</button><h1>${esc(current)}</h1></header><small>${day}</small>
-  <section><div class="row"><input id="w" inputmode="decimal" placeholder="kg" aria-label="Weight in kg" value="${last?last.w:''}"><input id="r" inputmode="numeric" placeholder="reps" aria-label="Reps" value="${last?last.r:''}"><button id="add">Save set</button></div>
-  ${today.filter(([s])=>s.ex===current).map(x=>setRow(...x)).join('')}<div id="timer" role="timer"></div></section>`+chart();
+  h=head(esc(current))+`<div class="tabs">${[['track','Tracking'],['history','History'],['graph','Graph']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>`;
+  if(tab==='track'){
+   const last=history().at(-1);
+   h+=`<section><h2>${fmt(day)}</h2><div class="row"><input id="w" inputmode="decimal" placeholder="kg" aria-label="Weight in kg" value="${last?last.w:''}"><input id="r" inputmode="numeric" placeholder="reps" aria-label="Reps" value="${last?last.r:''}"><button id="add">Save set</button></div>${today.filter(([s])=>s.ex===current).map(x=>setRow(...x)).join('')}</section>`;
+  }else h+=tab==='history'?historyTab():`<section>${graph()}</section>`;
  }
- $('app').innerHTML=h;tick();
+ $('app').innerHTML=h;
 }
-function tick(){
- const t=$('timer'),left=Math.ceil((restEnd-Date.now())/1000);
- if(t)t.textContent=left>0?`Rest ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'';
+function copyFrom(d){
+ const src=data.sets.filter(s=>s.date===d);
+ if(!src.length)return alert('No workout on that date.');
+ if(!confirm(`Copy ${src.length} sets from ${fmt(d)} to ${fmt(day)}?`))return;
+ data.sets.push(...src.map(s=>({ex:s.ex,date:day,w:s.w,r:s.r})));save();view='day';
 }
-setInterval(tick,500);
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(d.view)view=d.view;
- else if(d.ex){current=d.ex;view='ex'}
+ else if(d.ex){current=d.ex;view='ex';tab='track'}
+ else if(d.tab)tab=d.tab;
+ else if(d.range)range=d.range;
+ else if(d.copy)copyFrom(d.copy);
  else if(d.move){const x=new Date(day+'T12:00');x.setDate(x.getDate()+Number(d.move));day=iso(x)}
  else if(d.del){if(!confirm('Delete this set?'))return;data.sets.splice(Number(d.del),1);save()}
  else if(b.id==='add'){
   const w=Number($('w').value.replace(',','.')),r=Number($('r').value);
   if(!$('w').value||!(w>=0)||!Number.isInteger(r)||r<1)return alert('Enter a weight and whole reps.');
-  data.sets.push({ex:current,date:day,w,r});save();restEnd=Date.now()+90000;
+  data.sets.push({ex:current,date:day,w,r});save();
  }else if(b.id==='create'){
   const name=$('name').value.trim();if(!name)return;
   if(!data.exercises.some(x=>x.name===name)){data.exercises.push({name,cat:$('cat').value});save()}
-  current=name;view='ex';
+  current=name;view='ex';tab='track';
  }else if(b.id==='export'){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
@@ -97,7 +151,10 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='search'){const q=e.target.value.toLowerCase();document.querySelectorAll('[data-ex]').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q))}});
 document.addEventListener('change',async e=>{
- if(e.target.id==='date'&&e.target.value){day=e.target.value;render()}
+ const{id,value}=e.target;
+ if(id==='date'&&value){day=value;render()}
+ if(id==='copydate'&&value){copyFrom(value);render()}
+ if(['metric','reps','from','to'].includes(id)){if(id==='metric')metric=value;else if(id==='reps')repsSel=Number(value);else if(id==='from')from=value;else to=value;render()}
  if(e.target.id==='import'&&e.target.files[0]){
   try{const d=JSON.parse(await e.target.files[0].text());if(!valid(d))throw 0;
    if(confirm('Replace your current log with this backup?')){data=d;broken=false;save()}
