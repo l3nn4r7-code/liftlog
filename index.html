@@ -5,7 +5,7 @@
 <style>
 :root{color-scheme:light dark;--bg:#eef1f4;--card:#fff;--ink:#17222d;--mute:#5d6b78;--acc:#1f5fbf}
 @media(prefers-color-scheme:dark){:root{--bg:#10161d;--card:#1b242e;--ink:#e8edf2;--mute:#9aa8b6;--acc:#7fb0ff}}
-body{margin:0 auto;max-width:34rem;font:17px system-ui;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 14px calc(40px + env(safe-area-inset-bottom))}
+body{margin:0 auto;max-width:34rem;font:17px system-ui;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 14px calc(90px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{font-size:1.4rem}h2{font-size:1rem;margin:0 0 8px}
 section{background:var(--card);border-radius:12px;padding:14px;margin:12px 0}
@@ -15,6 +15,7 @@ button{color:var(--acc);font-weight:600}
 .row input{flex:1}.wide{width:100%;text-align:left;margin:3px 0}
 small{color:var(--mute)}#timer{font-size:2rem;text-align:center;font-variant-numeric:tabular-nums}
 svg{width:100%;color:var(--acc)}
+#gear{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 2px 8px #0005}
 </style></head><body><main id="app"></main>
 <script>
 const KEY='liftlog',CATS=['Chest','Back','Legs','Shoulders','Biceps','Triceps','Abs'];
@@ -51,11 +52,11 @@ function render(){
   <button class="wide" data-view="pick">+ Add exercise</button>`;
   const names=[...new Set(today.map(([s])=>s.ex))];
   h+=names.map(n=>`<section><button class="wide" data-ex="${esc(n)}">${esc(n)}</button>${today.filter(([s])=>s.ex===n).map(x=>setRow(...x)).join('')}</section>`).join('')||'<section>No sets yet. Add an exercise to start.</section>';
-  h+=`<button class="wide" data-view="settings">⚙ Settings</button>`;
+  h+=`<button id="gear" data-view="settings">⚙ Settings</button>`;
  }else if(view==='settings'){
   h=`<header><button data-view="day">‹ Back</button><h1>Settings</h1></header>
-  <section><h2>Import backup</h2><p><small>Replaces your current log with the backup file.</small></p><input type="file" id="import" class="wide" accept=".json" aria-label="Backup file" style="box-sizing:border-box"></section>
-  <section><h2>Export backup</h2><p><small>${data.sets.length} sets saved on this device.</small></p><button class="wide" id="export">Export</button></section>`;
+  <section><h2>Upload backup</h2><p><small>Replaces your current log with the backup file.</small></p><input type="file" id="import" class="wide" accept=".json" aria-label="Backup file" style="box-sizing:border-box"></section>
+  <section><h2>Download backup</h2><p><small>${data.sets.length} sets saved on this device.</small></p><button class="wide" id="export">Download backup</button></section>`;
  }else if(view==='pick'){
   h=`<header><button data-view="day">‹ Back</button><h1>Exercises</h1></header><input class="wide" id="search" placeholder="Search exercises" style="box-sizing:border-box;background:var(--card)">`+CATS.map(c=>`<section><h2>${c}</h2>${data.exercises.filter(e=>e.cat===c).map(e=>`<button class="wide" data-ex="${esc(e.name)}">${esc(e.name)}</button>`).join('')}</section>`).join('')
   +`<section><h2>New exercise</h2><div class="row"><input id="name" placeholder="Name"><select id="cat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><button id="create">Add</button></div></section>`;
