@@ -16,7 +16,7 @@ button{color:var(--acc);font-weight:600}
 small{color:var(--mute)}svg{width:100%;color:var(--acc)}
 h1{min-width:0}select.wide,input.wide{box-sizing:border-box;background:var(--card)}section select.wide{background:var(--bg)}
 .tabs{display:flex;gap:4px;margin:10px 0}.tabs button{flex:1;padding:8px 2px}.tabs .on{background:var(--acc);color:var(--card)}
-.pr{width:22px;height:22px;color:#a9cdf5;fill:currentColor}.card{background:var(--card)}
+.pr{width:22px;height:22px;color:#a9cdf5;fill:currentColor}.card{background:var(--card);padding:22px 16px;font-size:1.35rem;margin:6px 0}.addbar{text-align:right}.addbar button{background:var(--card)}
 .step button{width:3.5rem;font-size:1.6rem}.step input{width:100%;text-align:center;font-size:1.4rem}.actions button{flex:1}#add{background:var(--acc);color:var(--card)}button{touch-action:manipulation}
 progress{width:100%;accent-color:var(--acc)}
 details{position:relative}summary{list-style:none;font-size:1.8rem;color:var(--acc);padding:0 10px}summary::-webkit-details-marker{display:none}
@@ -112,7 +112,7 @@ function render(){
  if(view==='day'){
   h=`<header><h1>LiftLog</h1><details><summary aria-label="Menu">⋯</summary><div><button data-view="settings">Settings</button><button data-view="copy">Copy workout</button><button data-view="analysis">Analysis</button></div></details></header>
   <header><button data-move="-1" aria-label="Previous day">‹</button><input type="date" id="date" value="${day}"><button data-move="1" aria-label="Next day">›</button></header>
-  <button class="wide" data-view="pick">+ Add exercise</button>`;
+  <div class="addbar"><button data-view="pick">+ Add exercise</button></div>`;
   h+=[...new Set(today.map(([s])=>s.ex))].map(n=>`<section><button class="wide" data-ex="${esc(n)}">${esc(n)}</button>${today.filter(([s])=>s.ex===n).map(x=>setRow(...x)).join('')}</section>`).join('')||'<section>No sets yet. Add an exercise to start.</section>';
  }else if(view==='settings'){
   h=head('Settings')+`<section><h2>Upload backup</h2><p><small>Replaces your current log with the backup file.</small></p><input type="file" id="import" class="wide" accept=".json" aria-label="Backup file"></section>
