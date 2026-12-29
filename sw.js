@@ -1,4 +1,4 @@
-const CACHE='liftlog-v7';
+const CACHE='liftlog-v9';
 const FILES=['./','index.html','manifest.json','icon.png'];
 const fresh=r=>new Request(r,{cache:'reload'});
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(fresh))))});

@@ -16,6 +16,8 @@ button{color:var(--acc);font-weight:600}
 small{color:var(--mute)}svg{width:100%;color:var(--acc)}
 h1{min-width:0}select.wide,input.wide{box-sizing:border-box;background:var(--card)}section select.wide{background:var(--bg)}
 .tabs{display:flex;gap:4px;margin:10px 0}.tabs button{flex:1;padding:8px 2px}.tabs .on{background:var(--acc);color:var(--card)}
+.pr{width:22px;height:22px;color:#a9cdf5;fill:currentColor}.card{background:var(--card)}
+.step button{width:3.5rem;font-size:1.6rem}.step input{width:100%;text-align:center;font-size:1.4rem}.actions button{flex:1}#add{background:var(--acc);color:var(--card)}button{touch-action:manipulation}
 progress{width:100%;accent-color:var(--acc)}
 details{position:relative}summary{list-style:none;font-size:1.8rem;color:var(--acc);padding:0 10px}summary::-webkit-details-marker{display:none}
 details div{position:absolute;right:0;z-index:2;background:var(--card);border-radius:12px;box-shadow:0 4px 16px #0006;padding:6px;width:12rem}details div button{display:block;width:100%;text-align:left;margin:4px 0}
@@ -25,16 +27,30 @@ const KEY='liftlog',CATS=['Chest','Back','Legs','Shoulders','Biceps','Triceps','
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const valid=d=>d&&Array.isArray(d.exercises)&&Array.isArray(d.sets)
+const valid=d=>d&&Array.isArray(d.exercises)&&Array.isArray(d.sets)&&(d.deleted===undefined||Array.isArray(d.deleted))
  &&d.exercises.every(e=>e&&typeof e.name==='string'&&CATS.includes(e.cat))
  &&d.sets.every(s=>s&&typeof s.ex==='string'&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&Number.isFinite(s.w)&&Number.isFinite(s.r));
 let data={exercises:[["Barbell Curl","Biceps"],["Barbell Front Squat","Legs"],["Barbell Row","Back"],["Barbell Shrug","Back"],["Barbell Squat","Legs"],["Basic Chest Press","Chest"],["Bench Press Machine B","Chest"],["Butterfly","Chest"],["Cable Crossover","Chest"],["Cable Crunch","Abs"],["Cable Crunch Heavy","Abs"],["Cable Curl","Biceps"],["Cable Dip","Chest"],["Cable Face Pull","Shoulders"],["Cable Front Raise","Shoulders"],["Cable Front Raise B","Shoulders"],["Cable Overhead Triceps Extension","Triceps"],["Cable Tower Row","Back"],["Cable Triceps Extension","Triceps"],["Chest Supported Dual Row","Back"],["Chest Supportet Lat Row","Back"],["Chin Up","Back"],["Close Lat Pulldown","Back"],["Cross Cable Curls","Biceps"],["Crunch","Abs"],["Crunch Machine","Abs"],["Dante Rows","Back"],["Deadlift","Back"],["Decline Barbell Bench Press","Chest"],["Dip Machine","Triceps"],["Dip Machine B","Triceps"],["Dual Seated Machine Curl","Biceps"],["Dumbbell Concentration Curl","Biceps"],["Dumbbell Curl","Biceps"],["Dumbbell Hammer Curl","Biceps"],["Dumbbell Preacher Curl","Biceps"],["Dumbbell Row","Back"],["EZ-Bar Curl","Biceps"],["EZ-Bar Preacher Curl","Biceps"],["EZ-Bar Skullcrusher","Triceps"],["Flat Barbell Bench Press","Chest"],["Flat Bench Press Machine","Chest"],["Flat Dumbbell Bench Press","Chest"],["Forearm Rope","Biceps"],["Front Delt Machine Press","Shoulders"],["Front Dumbbell Raise","Shoulders"],["Front Plate","Shoulders"],["Hammer Curl Supported","Biceps"],["Hammer Strength Bench Press","Chest"],["Hammer Strength Lat Pulldown","Back"],["Hammer Strength Row","Back"],["Hammer Strength Shoulder Press","Shoulders"],["Hanging Knee Raise","Abs"],["Hanging Leg Raise","Abs"],["High Row","Back"],["Incline Barbell Bench Press","Chest"],["Incline Chest Fly","Chest"],["Incline Chest Press Machine","Chest"],["Incline Chest Press Machine B","Chest"],["Incline Dumbbell Bench Press","Chest"],["Incline Push Up","Chest"],["Incline Smith Bench Press","Chest"],["Innen Unteram","Biceps"],["Lat Pulldown","Back"],["Lat Pulldown Neutral Grip","Back"],["Lat Pulley","Back"],["Lat Row","Back"],["Lat Row B","Back"],["Lateral Dumbbell Raise","Shoulders"],["Lateral Machine Raise","Shoulders"],["Lateral Raise B","Shoulders"],["Lateral Raise Cable Handle","Shoulders"],["Lateral Raise Pause","Shoulders"],["Lateral Raise Seated Machine","Shoulders"],["Laterel Delt Cable Raise","Shoulders"],["Leg Extension Machine","Legs"],["Leg Press","Legs"],["Low Row Machine","Back"],["Lower Trap Cable Raise","Back"],["Lying Leg Curl Machine","Legs"],["Lying Triceps Extension","Triceps"],["Machine Shrug","Back"],["Neck Curls","Back"],["Neck Extension","Back"],["Overhead Press","Shoulders"],["Parallel Bar Triceps Dip","Triceps"],["Pendulum Squat","Legs"],["Preacher Machine","Biceps"],["Preacher Strict","Biceps"],["Pull Down Dual","Back"],["Pull Up","Back"],["Pulldown","Back"],["Pullover","Back"],["Pullover B","Back"],["Push Up","Chest"],["Rear Delt Cable","Shoulders"],["Rear Delt Cable Dual","Shoulders"],["Rear Delt Dumbbell Raise","Shoulders"],["Rear Delt Machine","Shoulders"],["Rear Delt Machine Fly","Shoulders"],["Rear Delt Smash Up","Shoulders"],["Reverse Cably Fly Rear Delt","Shoulders"],["Rope Row","Back"],["Scapula Row","Back"],["Seated Cable Row","Back"],["Seated Calf Raise Machine","Legs"],["Seated Dumbbell Lateral Raise","Shoulders"],["Seated Incline Curl","Biceps"],["Seated Leg Curl Machine","Legs"],["Seated Machine Curl","Biceps"],["Seated Machine Fly","Chest"],["Seated Overhead Press","Shoulders"],["Shrug","Back"],["Shrug Mid","Back"],["Shrugs Horizontal","Back"],["Side Triceps","Triceps"],["Single Cable Curl","Biceps"],["Single Front Delt","Shoulders"],["Single Lat","Back"],["Single Lat B","Back"],["Single Lat Tower","Back"],["Single Lat Tower B","Back"],["Single Tricep Kickback","Triceps"],["Straight-Arm Cable Pushdown","Back"],["Supported Rows","Back"],["T-Bar Row","Back"],["Tricels Cable Extension 2 Overhead Side","Triceps"],["Triceps Bar Cable","Triceps"],["Triceps Extension B","Triceps"],["Triceps Extension Life Fitness","Triceps"],["Triceps Extension Tower B","Triceps"],["Triceps Kickback","Triceps"],["Unterarm Curl","Biceps"],["Wide Hammer Strength Chest Press","Chest"],["Wide Row Machine","Back"],["Wrist curls","Biceps"],["Wrist extension cable","Biceps"],["Y Raises","Shoulders"],["wrist cable curl single","Biceps"]].map(([name,cat])=>({name,cat})),sets:[]};
 const builtIn=data.exercises;
 let broken=false,day=iso(new Date()),view='day',current='';
-try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);d.exercises?.forEach(x=>x.cat={Arms:'Biceps',Core:'Abs'}[x.cat]||x.cat);if(valid(d)){builtIn.forEach(x=>{if(!d.exercises.some(y=>y.name===x.name))d.exercises.push(x)});data=d}else broken=true}}catch(e){broken=true}
+try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);d.exercises?.forEach(x=>x.cat={Arms:'Biceps',Core:'Abs'}[x.cat]||x.cat);if(valid(d)){builtIn.forEach(x=>{if(!d.exercises.some(y=>y.name===x.name)&&!d.deleted?.includes(x.name))d.exercises.push(x)});data=d}else broken=true}}catch(e){broken=true}
 function save(){
  if(broken)return alert('Saved data could not be read, so nothing will be overwritten. Import a backup to continue.');
  try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Could not save on this device.')}
+}
+const TROPHY='<svg class="pr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16L12 16Z"/><circle cx="12" cy="7" r="3" fill="var(--card)"/><path d="M12 15l4 4H8Z M6 20h12v2H6Z"/></svg>';
+let pickCat='';
+function pickList(q=''){
+ const list=data.exercises.filter(e=>q?e.name.toLowerCase().includes(q.toLowerCase()):e.cat===pickCat);
+ if(!q&&!pickCat)return CATS.map(c=>`<button class="wide card" data-cat="${c}">${c} ›</button>`).join('');
+ return(q?'':'<button data-cat="">‹ Categories</button>')+`<section>${q?'':`<h2>${pickCat}</h2>`}${list.map(e=>`<div class="row"><button class="wide" data-ex="${esc(e.name)}">${esc(e.name)}</button><button data-remove="${esc(e.name)}" aria-label="Delete ${esc(e.name)}">✕</button></div>`).join('')||'No exercises found.'}</section>`;
+}
+function removeExercise(name){
+ const n=data.sets.filter(x=>x.ex===name).length;
+ if(!confirm(`Delete "${name}" and its ${n} logged sets for good?`))return;
+ data.sets=data.sets.filter(x=>x.ex!==name);
+ data.exercises=data.exercises.filter(x=>x.name!==name);
+ (data.deleted||=[]).push(name);save();
 }
 let tab='track',range='3m',metric='e1rm',repsSel=10,from='',to='';
 const setRow=(s,i)=>`<div class="row"><span>${s.w} kg × ${s.r}</span><button data-del="${i}" aria-label="Delete set">✕</button></div>`;
@@ -81,7 +97,7 @@ function graph(){
 function historyTab(){
  const all=history(),pr=prs(all),days={};
  all.forEach(s=>(days[s.date]??=[]).push(s));
- return Object.keys(days).reverse().map(d=>`<section><h2>${fmt(d)}</h2>${days[d].map(s=>`<div class="row"><span>${s.w} kg × ${s.r} reps</span><span aria-label="${pr.has(s)?'Personal record':''}">${pr.has(s)?'🏆':''}</span></div>`).join('')}</section>`).join('')||'<section>No records yet.</section>';
+ return Object.keys(days).reverse().map(d=>`<section><h2>${fmt(d)}</h2>${days[d].map(s=>`<div class="row"><span>${s.w} kg × ${s.r} reps</span><span aria-label="${pr.has(s)?'Personal record':''}">${pr.has(s)?TROPHY:''}</span></div>`).join('')}</section>`).join('')||'<section>No records yet.</section>';
 }
 function analysis(){
  const sets=data.sets.filter(s=>inRange(s.date)),cat=Object.fromEntries(data.exercises.map(e=>[e.name,e.cat]));
@@ -107,13 +123,13 @@ function render(){
    +dates.map(d=>`<section><button class="wide" data-copy="${d}">${fmt(d)}</button><small>${[...new Set(data.sets.filter(s=>s.date===d).map(s=>esc(s.ex)))].join(', ')}</small></section>`).join('');
  }else if(view==='analysis'){h=analysis();
  }else if(view==='pick'){
-  h=head('Exercises')+`<input class="wide" id="search" placeholder="Search exercises">`+CATS.map(c=>`<section><h2>${c}</h2>${data.exercises.filter(e=>e.cat===c).map(e=>`<button class="wide" data-ex="${esc(e.name)}">${esc(e.name)}</button>`).join('')}</section>`).join('')
-  +`<section><h2>New exercise</h2><div class="row"><input id="name" placeholder="Name"><select id="cat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><button id="create">Add</button></div></section>`;
+  h=head('Exercises')+`<input class="wide" id="search" placeholder="Search all exercises"><div id="list">${pickList()}</div>`
+  +`<section><h2>New exercise</h2><div class="row"><input id="name" placeholder="Name"><select id="cat">${CATS.map(c=>`<option ${c===pickCat?'selected':''}>${c}</option>`).join('')}</select><button id="create">Add</button></div></section>`;
  }else{
   h=head(esc(current))+`<div class="tabs">${[['track','Tracking'],['history','History'],['graph','Graph']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>`;
   if(tab==='track'){
    const last=history().at(-1);
-   h+=`<section><h2>${fmt(day)}</h2><div class="row"><input id="w" inputmode="decimal" placeholder="kg" aria-label="Weight in kg" value="${last?last.w:''}"><input id="r" inputmode="numeric" placeholder="reps" aria-label="Reps" value="${last?last.r:''}"><button id="add">Save set</button></div>${today.filter(([s])=>s.ex===current).map(x=>setRow(...x)).join('')}</section>`;
+   h+=`<section><h2>${fmt(day)}</h2>${[['w','Weight (kg)','decimal',2.5,last?last.w:''],['r','Reps','numeric',1,last?last.r:'']].map(([id,label,mode,step,val])=>`<label for="${id}">${label}</label><div class="row step"><button data-step="${-step}" data-for="${id}" aria-label="Decrease ${label}">−</button><input id="${id}" inputmode="${mode}" value="${val}"><button data-step="${step}" data-for="${id}" aria-label="Increase ${label}">+</button></div>`).join('')}<div class="row actions"><button id="add">Save</button><button id="clear">Clear</button></div>${today.filter(([s])=>s.ex===current).map(x=>setRow(...x)).join('')}</section>`;
   }else h+=tab==='history'?historyTab():`<section>${graph()}</section>`;
  }
  $('app').innerHTML=h;
@@ -127,20 +143,24 @@ function copyFrom(d){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
- if(d.view)view=d.view;
+ if(d.view){view=d.view;pickCat=''}
+ else if(d.cat!==undefined)pickCat=d.cat;
+ else if(d.remove)removeExercise(d.remove);
  else if(d.ex){current=d.ex;view='ex';tab='track'}
  else if(d.tab)tab=d.tab;
  else if(d.range)range=d.range;
  else if(d.copy)copyFrom(d.copy);
  else if(d.move){const x=new Date(day+'T12:00');x.setDate(x.getDate()+Number(d.move));day=iso(x)}
  else if(d.del){if(!confirm('Delete this set?'))return;data.sets.splice(Number(d.del),1);save()}
+ else if(d.step){const i=$(d.for);i.value=Math.max(0,Math.round(((Number(i.value.replace(',','.'))||0)+Number(d.step))*100)/100);return}
+ else if(b.id==='clear'){$('w').value=$('r').value='';return}
  else if(b.id==='add'){
   const w=Number($('w').value.replace(',','.')),r=Number($('r').value);
   if(!$('w').value||!(w>=0)||!Number.isInteger(r)||r<1)return alert('Enter a weight and whole reps.');
   data.sets.push({ex:current,date:day,w,r});save();
  }else if(b.id==='create'){
   const name=$('name').value.trim();if(!name)return;
-  if(!data.exercises.some(x=>x.name===name)){data.exercises.push({name,cat:$('cat').value});save()}
+  if(!data.exercises.some(x=>x.name===name)){data.exercises.push({name,cat:$('cat').value});data.deleted=data.deleted?.filter(x=>x!==name);save()}
   current=name;view='ex';tab='track';
  }else if(b.id==='export'){
   const a=document.createElement('a');
@@ -149,7 +169,7 @@ document.addEventListener('click',e=>{
  }else return;
  render();
 });
-document.addEventListener('input',e=>{if(e.target.id==='search'){const q=e.target.value.toLowerCase();document.querySelectorAll('[data-ex]').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q))}});
+document.addEventListener('input',e=>{if(e.target.id==='search')$('list').innerHTML=pickList(e.target.value.trim())});
 document.addEventListener('change',async e=>{
  const{id,value}=e.target;
  if(id==='date'&&value){day=value;render()}
